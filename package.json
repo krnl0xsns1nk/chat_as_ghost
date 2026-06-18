@@ -1,0 +1,39 @@
+{
+  "name": "chat_as_ghost",
+  "version": "0.1.0",
+  "description": "a privacy-first app",
+  "keywords": [
+    "chat",
+    "app",
+    "privacy",
+    "secure",
+    "ghost"
+  ],
+  "homepage": "https://github.com/krnl0xsns1nk/chat_as_ghost#readme",
+  "bugs": {
+    "url": "https://github.com/krnl0xsns1nk/chat_as_ghost/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krnl0xsns1nk/chat_as_ghost.git"
+  },
+  "license": "MIT",
+  "author": "krnl0xsns1nk",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.45.2",
+    "express": "^5.2.1",
+    "pg": "^8.21.0"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.10",
+    "nodemon": "^3.1.14"
+  }
+}

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghost — Private messaging, by design</title>
+<meta name="description" content="Ghost is end-to-end encrypted messaging built for people who want their conversations to stay theirs. No phone number. No metadata. No trace.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<canvas id="starfield" aria-hidden="true"></canvas>
+<div class="particles-layer" id="particlesLayer" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<!-- nav -->
+<header class="site-nav" id="siteNav">
+  <div class="container nav-inner">
+    <a href="#main" class="brand" aria-label="Ghost home">
+      <span class="logo-mark"><span class="logo-orbit"></span></span>
+      <span class="brand-name">Chat as Ghost</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="#about">About</a>
+      <a href="#cta" class="btn btn-primary btn-sm">Get Started</a>
+    </nav>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow" data-reveal>
+        <span class="eyebrow-dot"></span>
+        End-to-end encrypted · zero knowledge
+      </p>
+
+      <h1 class="hero-title" data-reveal>
+        Messaging that<br>
+        leaves <span class="text-gradient">no trace.</span>
+      </h1>
+
+      <p class="hero-sub" data-reveal>
+        Ghost encrypts every message, call, and file before it ever leaves your device.
+        No servers hold your keys. No logs outlive the conversation. Just you, and the
+        people you trust.
+      </p>
+
+      <div class="hero-actions" data-reveal>
+        <button class="btn btn-primary btn-lg" id="primaryCta" type="button">
+          <span class="btn-label">Create Your Ghost ID</span>
+        </button>
+        <a class="btn btn-secondary btn-lg" href="#security">
+          View Security Architecture
+        </a>
+      </div>
+
+      <p class="status-pill" id="statusPill" aria-live="polite"></p>
+
+      <ul class="hero-meta" data-reveal>
+        <li>No phone number required</li>
+        <li>Open, auditable protocol</li>
+        <li>No ads. No data resale.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Capabilities</p>
+        <h2>Everything routes through encryption.</h2>
+        <p class="section-sub">
+          Ghost isn't encrypted messaging with privacy features bolted on. Privacy is the
+          architecture everything else is built inside of.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card" data-reveal>
+          <span class="icon-tile icon-shield" aria-hidden="true"></span>
+          <h3>End-to-end encryption</h3>
+          <p>Every message is sealed with a unique key pair generated on your device.
+            Not even Ghost can read what you send — encryption happens before
+            transmission and never after.</p>
+        </article>
+
+        <article class="feature-card" data-reveal>
+          <span class="icon-tile icon-orbit-clock" aria-hidden="true"></span>
+          <h3>Temporary rooms</h3>
+          <p>Spin up conversations that self-destruct. Set a lifespan from one hour to
+            one week, and the room disappears completely — no residue, no recovery,
+            no exceptions.</p>
+        </article>
+
+        <article class="feature-card" data-reveal>
+          <span class="icon-tile icon-mask" aria-hidden="true"></span>
+          <h3>Anonymous sharing</h3>
+          <p>Join a room with a generated identity instead of a phone number or email.
+            Nothing in our systems links your conversation back to a real-world
+            identity.</p>
+        </article>
+
+        <article class="feature-card" data-reveal>
+          <span class="icon-tile icon-transfer" aria-hidden="true"></span>
+          <h3>Secure file transfer</h3>
+          <p>Send documents, images, and files up to 2GB under the same encryption
+            that protects your messages. Transfers route peer-to-peer whenever a
+            direct path exists.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="security" id="security">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Architecture</p>
+        <h2>Three layers stand between<br class="br-desktop"> your words and anyone else.</h2>
+        <p class="section-sub">
+          Each layer is independently encrypted. A failure in one layer still leaves
+          the others standing.
+        </p>
+      </div>
+
+      <div class="layers">
+        <article class="layer-card" data-reveal>
+          <span class="layer-index">01</span>
+          <h3>Device layer</h3>
+          <p>Keys are generated and stored in your device's secure enclave. They
+            never touch our servers — encrypted or otherwise.</p>
+        </article>
+
+        <article class="layer-card" data-reveal>
+          <span class="layer-index">02</span>
+          <h3>Transport layer</h3>
+          <p>Messages travel through onion-routed relays, so no single relay ever
+            sees both the sender and the recipient at once.</p>
+        </article>
+
+        <article class="layer-card" data-reveal>
+          <span class="layer-index">03</span>
+          <h3>Storage layer</h3>
+          <p>Ghost servers hold only encrypted blobs with no associated metadata.
+            We can't see who's talking — only that someone is.</p>
+        </article>
+      </div>
+
+      <div class="cipher-panel" data-reveal>
+        <p class="cipher-label">Live decryption preview</p>
+        <p class="cipher-text" id="cipherText" data-text="YOUR MESSAGES ARE UNREADABLE TO ANYONE BUT YOU.">YOUR MESSAGES ARE UNREADABLE TO ANYONE BUT YOU.</p>
+        <div class="cipher-badges">
+          <span>Double Ratchet</span>
+          <span>X3DH Key Exchange</span>
+          <span>AES-256-GCM</span>
+          <span>Perfect Forward Secrecy</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="container about-inner">
+      <p class="eyebrow" data-reveal>About Ghost</p>
+      <p class="about-statement" data-reveal>
+        We built Ghost on one belief: privacy shouldn't be a premium feature you pay
+        extra for, or a setting you have to dig through three menus to find. It should
+        be the default — the only mode the product knows how to run in.
+      </p>
+      <ul class="about-specs" data-reveal>
+        <li>Open protocol, independently audited</li>
+        <li>No advertising, ever</li>
+        <li>Funded by subscriptions, not data</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta-section" id="cta">
+    <div class="container">
+      <div class="cta-panel" data-reveal>
+        <h2>Your next conversation<br>starts in the dark.</h2>
+        <p>Create a Ghost ID in under a minute. No email required, no number to verify.</p>
+        <div class="cta-actions">
+          <button class="btn btn-primary btn-lg" id="ctaButton" type="button">
+            <span class="btn-label">Create Your Ghost ID</span>
+          </button>
+          <a class="btn btn-ghost btn-lg" href="#features">Explore the protocol</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a href="#main" class="brand" aria-label="Ghost home">
+        <span class="logo-mark"><span class="logo-orbit"></span></span>
+        <span class="brand-name">Ghost</span>
+      </a>
+      <p>Built for silence.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="#cta">Download</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#about">About</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Security Disclosures</a>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+	  <p>&copy; <span id="year"></span> Chat as Ghost <br/> By krnl0xsns1nk</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  var nav = document.getElementById("siteNav");
+  var navLinks = document.getElementById("navLinks");
+  var navToggle = document.getElementById("navToggle");
+
+  function onScroll() {
+    if (window.scrollY > 12) {
+      nav.classList.add("nav--scrolled");
+    } else {
+      nav.classList.remove("nav--scrolled");
+    }
+  }
+  document.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  function closeMenu() {
+    navLinks.classList.remove("is-open");
+    navToggle.classList.remove("is-open");
+    navToggle.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("menu-open");
+  }
+
+  navToggle.addEventListener("click", function () {
+    var open = navLinks.classList.toggle("is-open");
+    navToggle.classList.toggle("is-open", open);
+    navToggle.setAttribute("aria-expanded", String(open));
+    document.body.classList.toggle("menu-open", open);
+  });
+
+  navLinks.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", closeMenu);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMenu();
+  });
+
+  
+  var canvas = document.getElementById("starfield");
+  var ctx = canvas.getContext("2d");
+  var stars = [];
+  var shootingStars = [];
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w, h;
+
+  function resizeCanvas() {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildStars();
+  }
+
+  function buildStars() {
+    var density = w < 640 ? 9000 : 6000;
+    var count = Math.max(60, Math.floor((w * h) / density));
+    stars = [];
+    for (var i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.2 + 0.3,
+        baseAlpha: Math.random() * 0.5 + 0.25,
+        speed: Math.random() * 0.015 + 0.004,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function maybeSpawnShootingStar() {
+    if (reduceMotion) return;
+    if (Math.random() < 0.0035 && shootingStars.length < 2) {
+      var startX = Math.random() * w * 0.6 + w * 0.1;
+      var startY = Math.random() * h * 0.3;
+      shootingStars.push({
+        x: startX,
+        y: startY,
+        len: Math.random() * 80 + 60,
+        speed: Math.random() * 6 + 8,
+        angle: Math.PI / 4 + (Math.random() * 0.2 - 0.1),
+        life: 1
+      });
+    }
+  }
+
+  function drawShootingStars() {
+    for (var i = shootingStars.length - 1; i >= 0; i--) {
+      var s = shootingStars[i];
+      var dx = Math.cos(s.angle) * s.speed;
+      var dy = Math.sin(s.angle) * s.speed;
+      s.x += dx;
+      s.y += dy;
+      s.life -= 0.018;
+
+      var tailX = s.x - Math.cos(s.angle) * s.len;
+      var tailY = s.y - Math.sin(s.angle) * s.len;
+      var grad = ctx.createLinearGradient(s.x, s.y, tailX, tailY);
+      grad.addColorStop(0, "rgba(200,215,255," + Math.max(s.life, 0) + ")");
+      grad.addColorStop(1, "rgba(200,215,255,0)");
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+
+      if (s.life <= 0 || s.x > w + 100 || s.y > h + 100) {
+        shootingStars.splice(i, 1);
+      }
+    }
+  }
+
+  var t = 0;
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    t += 1;
+
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var alpha = reduceMotion
+        ? st.baseAlpha
+        : st.baseAlpha + Math.sin(t * st.speed + st.phase) * 0.25;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(225,232,255," + Math.max(alpha, 0.05) + ")";
+      ctx.fill();
+    }
+
+    maybeSpawnShootingStar();
+    drawShootingStars();
+
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+  requestAnimationFrame(tick);
+
+  var particlesLayer = document.getElementById("particlesLayer");
+  var particleCount = window.innerWidth < 640 ? 10 : 18;
+
+  for (var p = 0; p < particleCount; p++) {
+    var el = document.createElement("span");
+    el.className = "particle";
+    var size = (Math.random() * 3 + 1.5).toFixed(1);
+    var left = (Math.random() * 100).toFixed(2);
+    var duration = (Math.random() * 18 + 16).toFixed(1);
+    var delay = (Math.random() * -duration).toFixed(1);
+    var drift = (Math.random() * 60 - 30).toFixed(0);
+
+    el.style.width = size + "px";
+    el.style.height = size + "px";
+    el.style.left = left + "%";
+    el.style.setProperty("--duration", duration + "s");
+    el.style.setProperty("--delay", delay + "s");
+    el.style.setProperty("--drift", drift + "px");
+    particlesLayer.appendChild(el);
+  }
+
+  var glow = document.getElementById("cursorGlow");
+  var hasFinePointer = window.matchMedia("(pointer: fine)").matches;
+
+  if (hasFinePointer && !reduceMotion) {
+    var gx = window.innerWidth / 2,
+      gy = window.innerHeight / 2;
+    var cx = gx,
+      cy = gy;
+    var active = false;
+
+    document.addEventListener("mousemove", function (e) {
+      gx = e.clientX;
+      gy = e.clientY;
+      if (!active) {
+        active = true;
+        glow.style.opacity = "1";
+      }
+    });
+
+    function animateGlow() {
+      cx += (gx - cx) * 0.08;
+      cy += (gy - cy) * 0.08;
+      glow.style.transform = "translate3d(" + cx + "px," + cy + "px,0) translate(-50%,-50%)";
+      requestAnimationFrame(animateGlow);
+    }
+    requestAnimationFrame(animateGlow);
+  } else {
+    glow.style.display = "none";
+  }
+
+  var revealGroups = {};
+  document.querySelectorAll("[data-reveal]").forEach(function (el) {
+    var parentKey = el.parentElement;
+    if (!revealGroups.has) revealGroups[el.closest("section, header") ? "g" : "g"] = true;
+  });
+
+  // Stagger by position within their nearest section/container.
+  var sections = document.querySelectorAll("section, .nav-inner");
+  sections.forEach(function (section) {
+    var items = section.querySelectorAll("[data-reveal]");
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = reduceMotion ? "0ms" : i * 70 + "ms";
+    });
+  });
+
+  if (reduceMotion) {
+    document.querySelectorAll("[data-reveal]").forEach(function (el) {
+      el.classList.add("is-visible");
+    });
+  } else {
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+    document.querySelectorAll("[data-reveal]").forEach(function (el) {
+      observer.observe(el);
+    });
+  }
+
+  function scrambleReveal(el) {
+    var final = el.getAttribute("data-text") || el.textContent;
+    if (reduceMotion) {
+      el.textContent = final;
+      return;
+    }
+    var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=";
+    var revealed = 0;
+
+    var interval = setInterval(function () {
+      var out = "";
+      for (var i = 0; i < final.length; i++) {
+        if (i < revealed || final[i] === " ") {
+          out += final[i];
+        } else {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+      }
+      el.textContent = out;
+      revealed++;
+      if (revealed > final.length) {
+        clearInterval(interval);
+        el.textContent = final;
+      }
+    }, 32);
+  }
+
+  var cipherEl = document.getElementById("cipherText");
+  if (cipherEl) {
+    var cipherObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            scrambleReveal(cipherEl);
+            cipherObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+    cipherObserver.observe(cipherEl);
+  }
+
+  var statusPill = document.getElementById("statusPill");
+  var sequence = [
+    "Generating key pair…",
+    "Establishing secure channel…",
+    "Ghost ID ready."
+  ];
+
+  function runKeyGenDemo(button) {
+    if (button.classList.contains("is-busy")) return;
+    button.classList.add("is-busy");
+    var label = button.querySelector(".btn-label");
+    var originalLabel = label.textContent;
+    var step = 0;
+
+    statusPill.classList.add("is-active");
+
+    function nextStep() {
+      statusPill.textContent = sequence[step];
+      step++;
+      if (step < sequence.length) {
+        setTimeout(nextStep, 700);
+      } else {
+        setTimeout(function () {
+          statusPill.classList.remove("is-active");
+          button.classList.remove("is-busy");
+          label.textContent = originalLabel;
+          setTimeout(function () {
+            statusPill.textContent = "";
+          }, 400);
+        }, 1100);
+      }
+    }
+    nextStep();
+  }
+
+  ["primaryCta", "ctaButton"].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (btn) {
+      btn.addEventListener("click", function () {
+        runKeyGenDemo(btn);
+      });
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
+

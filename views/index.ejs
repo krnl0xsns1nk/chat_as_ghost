@@ -1,0 +1,214 @@
+<%- include("./parts/head.ejs") %>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="container hero-inner">
+      <p class="eyebrow" data-reveal>
+        <span class="eyebrow-dot"></span>
+        End-to-end encrypted · zero knowledge
+      </p>
+
+      <h1 class="hero-title" data-reveal>
+        Messaging that<br>
+        leaves <span class="text-gradient">no trace.</span>
+      </h1>
+
+      <p class="hero-sub" data-reveal>
+        Ghost protects every message, call, and file with end-to-end encryption —
+        whether you create a full account or join instantly as a guest.
+        No keys ever leave your device. No logs outlive a conversation.
+      </p>
+
+      <div class="hero-actions" data-reveal>
+        <button class="btn btn-primary btn-lg" id="primaryCta" type="button" data-href="/auth">
+          <span class="btn-label">Create Account</span>
+        </button>
+        <a class="btn btn-secondary btn-lg" href="/ghost">
+          Join as Guest
+        </a>
+      </div>
+
+      <p class="status-pill" id="statusPill" aria-live="polite"></p>
+
+      <ul class="hero-meta" data-reveal>
+        <li>Guest mode — no sign-up, instant access</li>
+        <li>Accounts unlock persistent contacts &amp; history</li>
+        <li>No ads. No data resale. Ever.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Capabilities</p>
+        <h2>Everything routes through encryption.</h2>
+        <p class="section-sub">
+          Ghost isn't encrypted messaging with privacy features bolted on. Privacy is the
+          architecture everything else is built inside of — for every user, in every mode.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card" data-reveal>
+          <span class="icon-tile icon-shield" aria-hidden="true"></span>
+          <h3>End-to-end encryption</h3>
+          <p>Every message is sealed with a unique key pair generated on your device.
+            Not even Ghost can read what you send — encryption happens before
+            transmission and never after.</p>
+        </article>
+
+        <article class="feature-card" data-reveal>
+          <span class="icon-tile icon-orbit-clock" aria-hidden="true"></span>
+          <h3>Temporary rooms</h3>
+          <p>Spin up conversations that self-destruct. Set a lifespan from one hour to
+            one week, and the room disappears completely — no residue, no recovery,
+            no exceptions.</p>
+        </article>
+
+        <article class="feature-card" data-reveal>
+          <span class="icon-tile icon-mask" aria-hidden="true"></span>
+          <h3>Guest mode</h3>
+          <p>Jump in without an account. Ghost generates a random identity for you —
+            no phone number, no email. Pick a nickname, join a room, and start
+            talking immediately.</p>
+        </article>
+
+        <article class="feature-card" data-reveal>
+          <span class="icon-tile icon-transfer" aria-hidden="true"></span>
+          <h3>Secure file transfer</h3>
+          <p>Send documents, images, and files up to 2GB under the same encryption
+            that protects your messages. Transfers route peer-to-peer whenever a
+            direct path exists.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="security" id="security">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Architecture</p>
+        <h2>Three layers stand between<br class="br-desktop"> your words and anyone else.</h2>
+        <p class="section-sub">
+          Each layer is independently encrypted. A failure in one layer still leaves
+          the others standing — for both account holders and guests.
+        </p>
+      </div>
+
+      <div class="layers">
+        <article class="layer-card" data-reveal>
+          <span class="layer-index">01</span>
+          <h3>Device layer</h3>
+          <p>Keys are generated and stored in your device's secure enclave. They
+            never touch our servers — encrypted or otherwise.</p>
+        </article>
+
+        <article class="layer-card" data-reveal>
+          <span class="layer-index">02</span>
+          <h3>Transport layer</h3>
+          <p>Messages travel through onion-routed relays, so no single relay ever
+            sees both the sender and the recipient at once.</p>
+        </article>
+
+        <article class="layer-card" data-reveal>
+          <span class="layer-index">03</span>
+          <h3>Storage layer</h3>
+          <p>Ghost servers hold only encrypted blobs with no associated metadata.
+            We can't see who's talking — only that someone is.</p>
+        </article>
+      </div>
+
+      <div class="cipher-panel" data-reveal>
+        <p class="cipher-label">Live decryption preview</p>
+        <p class="cipher-text" id="cipherText" data-text="YOUR MESSAGES ARE UNREADABLE TO ANYONE BUT YOU.">YOUR MESSAGES ARE UNREADABLE TO ANYONE BUT YOU.</p>
+        <div class="cipher-badges">
+          <span>Double Ratchet</span>
+          <span>X3DH Key Exchange</span>
+          <span>AES-256-GCM</span>
+          <span>Perfect Forward Secrecy</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="container about-inner">
+      <p class="eyebrow" data-reveal>About Ghost</p>
+      <p class="about-statement" data-reveal>
+        We built Ghost on one belief: privacy shouldn't be a premium feature you pay
+        extra for, or a setting buried three menus deep. It should be the default —
+        whether you sign up for an account or walk in as a guest.
+      </p>
+      <ul class="about-specs" data-reveal>
+        <li>Open protocol, independently audited</li>
+        <li>No advertising, ever</li>
+        <li>Funded by subscriptions, not data</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta-section" id="cta">
+    <div class="container">
+      <div class="cta-panel" data-reveal>
+        <h2>Start a conversation<br>on your terms.</h2>
+        <p>Create a free account for persistent contacts and history — or join instantly as a guest with zero sign-up required.</p>
+        <div class="cta-actions">
+          <button class="btn btn-primary btn-lg" id="ctaButton" type="button" data-href="/auth">
+            <span class="btn-label">Create Account</span>
+          </button>
+          <a class="btn btn-ghost btn-lg" href="/ghost">Join as Guest</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<%- include("./parts/foot.ejs") %>
+<!--
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="brand" aria-label="Ghost home">
+        <span class="logo-mark"><span class="logo-orbit"></span></span>
+        <span class="brand-name">Ghost</span>
+      </a>
+      <p>Built for silence.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="/chat">Open Chat</a>
+      <a href="/ghost">Guest Mode</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Account</h4>
+      <a href="/auth">Create Account</a>
+      <a href="/auth/login">Sign In</a>
+      <a href="#">Careers</a>
+      <a href="#about">About</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Security Disclosures</a>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>&copy; <span id="year"></span> Ghost. <br/> By krnl0xsns1nk</p>
+  </div>
+</footer>
+
+
+<script src="main.js"></script>
+-->
+</body>
+</html>
+

@@ -1,0 +1,757 @@
+<%- include("./parts/head.ejs") %>
+<style>
+  .ghost-page {
+    min-height: 100vh;
+    padding: 96px 16px 64px;
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .ghost-inner {
+    width: 100%;
+    max-width: 980px;
+  }
+
+  .ghost-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .ghost-join-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  @media (min-width: 760px) {
+    .ghost-page { padding: 104px 24px 64px; }
+    .ghost-grid { grid-template-columns: 1fr 1fr; align-items: start; gap: 20px; }
+  }
+
+  /* ── Nickname ─────────────────────────────────────────── */
+  .ghost-nick-card { margin-bottom: 16px; }
+
+  .ghost-nick-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 3.5vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 6px 0 6px;
+    line-height: 1.2;
+  }
+
+  .ghost-nick-sub {
+    font-size: 0.88rem;
+    color: var(--mist-dim);
+    margin-bottom: 18px;
+  }
+
+  .ghost-nick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* ── Form primitives ──────────────────────────────────── */
+  .gf { margin-bottom: 14px; }
+
+  .gf:last-of-type { margin-bottom: 0; }
+
+  .gl {
+    display: block;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mist-dim);
+    margin-bottom: 6px;
+  }
+
+  .gi {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.93rem;
+    padding: 11px 13px;
+    outline: none;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    transition: border-color var(--dur-fast) var(--ease),
+                box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .gi::placeholder { color: var(--mist-dim); }
+
+  .gi:focus {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(138, 124, 255, 0.15);
+  }
+
+  .gi.is-error {
+    border-color: #e05c6a;
+    box-shadow: 0 0 0 3px rgba(224, 92, 106, 0.12);
+  }
+
+  input[type="number"].gi { -moz-appearance: textfield; }
+  input[type="number"].gi::-webkit-outer-spin-button,
+  input[type="number"].gi::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  /* ── Card section headings ────────────────────────────── */
+  .ghost-card-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 16px;
+  }
+
+  /* ── Advanced options ─────────────────────────────────── */
+  .advanced-toggle {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--mist);
+    padding: 0;
+    margin-bottom: 14px;
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .advanced-toggle:hover { color: var(--ink); }
+
+  .advanced-arrow {
+    font-size: 0.65rem;
+    display: inline-block;
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  .advanced-arrow.is-open { transform: rotate(90deg); }
+
+  .advanced-body {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    margin-bottom: 16px;
+  }
+
+  /* ── Mode selector ────────────────────────────────────── */
+  .mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .mode-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--mist);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease),
+                background var(--dur-fast) var(--ease),
+                color var(--dur-fast) var(--ease);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .mode-btn .mode-icon { font-size: 1rem; }
+
+  .mode-btn:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    color: var(--ink);
+  }
+
+  .mode-btn.is-active {
+    border-color: var(--violet);
+    background: rgba(138, 124, 255, 0.14);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--violet);
+  }
+
+  .mode-desc {
+    font-size: 0.8rem;
+    color: var(--mist-dim);
+    margin: 0 0 14px;
+    min-height: 1.1em;
+    line-height: 1.4;
+  }
+
+  /* ── Hint display (join pre-locked) ───────────────────── */
+  .hint-display {
+    padding: 10px 14px;
+    background: rgba(188, 212, 255, 0.06);
+    border: 1px solid rgba(188, 212, 255, 0.18);
+    border-radius: var(--radius-sm);
+    color: var(--ice);
+    font-size: 0.88rem;
+    font-style: italic;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+
+  .hint-display-label {
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mist-dim);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* ── Room list ────────────────────────────────────────── */
+  .room-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .room-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--dur-fast) var(--ease),
+                background var(--dur-fast) var(--ease);
+  }
+
+  .room-item:hover {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .room-item-info { min-width: 0; flex: 1; }
+
+  .room-item-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+
+  .room-item-meta {
+    font-size: 0.76rem;
+    color: var(--mist-dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .room-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    color: var(--mist-dim);
+    white-space: nowrap;
+  }
+
+  .room-badge.is-locked   { border-color: rgba(255,200,80,0.3); color: rgba(255,200,80,0.8); }
+  .room-badge.is-prelocked { border-color: rgba(138,124,255,0.4); color: var(--violet); }
+
+  .room-empty {
+    text-align: center;
+    padding: 32px 0 8px;
+  }
+
+  .room-empty p { color: var(--mist-dim); font-size: 0.88rem; }
+  .room-empty p + p { font-size: 0.8rem; margin-top: 4px; }
+
+  /* ── Divider ──────────────────────────────────────────── */
+  .ghost-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 18px 0;
+  }
+
+  /* ── Submit button full width ─────────────────────────── */
+  .btn-full { width: 100%; justify-content: center; margin-top: 4px; }
+
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .btn.is-loading {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+</style>
+
+<main class="ghost-page">
+  <div class="ghost-inner">
+
+    <div class="cipher-panel ghost-nick-card">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>Ghost mode · no account needed</p>
+      <h1 class="ghost-nick-title">
+        You're chatting as&nbsp;<span class="text-gradient" id="nicknameDisplay">—</span>
+      </h1>
+      <p class="ghost-nick-sub">Temporary identity. Vanishes when you leave. Nothing is stored.</p>
+      <div class="ghost-nick-row">
+        <input
+          class="gi"
+          id="nicknameInput"
+          type="text"
+          maxlength="20"
+          placeholder="Your nickname"
+          autocomplete="off"
+          spellcheck="false"
+          style="max-width:200px;"
+        />
+        <button class="btn btn-secondary btn-sm" id="saveNickname" type="button">Save</button>
+        <button class="btn btn-ghost btn-sm" id="regenNickname" type="button">Regenerate</button>
+      </div>
+    </div>
+
+    <div class="ghost-grid">
+      <div class="cipher-panel">
+        <p class="ghost-card-title">Create a room</p>
+
+        <form id="createRoomForm" novalidate>
+
+          <div class="gf">
+            <label class="gl" for="roomName">Room name</label>
+            <input
+              class="gi"
+              type="text"
+              id="roomName"
+              name="roomName"
+              placeholder="e.g. late-night-talk"
+              maxlength="40"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="gf">
+            <label class="gl" for="maxMembers">Max members</label>
+            <input
+              class="gi"
+              type="number"
+              id="maxMembers"
+              name="maxMembers"
+              placeholder="2 – 50"
+              min="2"
+              max="50"
+              value="10"
+            />
+          </div>
+
+          <button type="button" class="advanced-toggle" id="advancedToggle">
+            <span class="advanced-arrow" id="advancedArrow">▶</span>
+            Advanced options
+          </button>
+
+          <div id="advancedPanel" style="display:none;">
+            <div class="advanced-body">
+
+              <p class="gl" style="margin-bottom:10px;">Room mode</p>
+              <div class="mode-selector">
+                <button type="button" class="mode-btn is-active" data-mode="public">
+                  <span class="mode-icon">🌐</span>Public
+                </button>
+                <button type="button" class="mode-btn" data-mode="locked">
+                  <span class="mode-icon">🔒</span>Locked
+                </button>
+                <button type="button" class="mode-btn" data-mode="prelocked">
+                  <span class="mode-icon">🔑</span>Pre-locked
+                </button>
+              </div>
+              <p class="mode-desc" id="modeDesc">Anyone can discover and join this room freely.</p>
+
+              <div id="createLockedFields" style="display:none;">
+                <div class="gf">
+                  <label class="gl" for="createPassword">Room password</label>
+                  <input
+                    class="gi"
+                    type="password"
+                    id="createPassword"
+                    name="createPassword"
+                    placeholder="Password members must enter"
+                    autocomplete="new-password"
+                  />
+                </div>
+              </div>
+
+              <div id="createPrelockedFields" style="display:none;">
+                <div class="gf">
+                  <label class="gl" for="createHint">Hint phrase</label>
+                  <input
+                    class="gi"
+                    type="text"
+                    id="createHint"
+                    name="createHint"
+                    placeholder="A clue members will see…"
+                    autocomplete="off"
+                  />
+                  <p style="font-size:0.78rem;color:var(--mist-dim);margin-top:5px;">
+                    This hint is shown publicly. Members guess the password from it.
+                  </p>
+                </div>
+                <div class="gf">
+                  <label class="gl" for="createPrePassword">Real password</label>
+                  <input
+                    class="gi"
+                    type="password"
+                    id="createPrePassword"
+                    name="createPrePassword"
+                    placeholder="The actual password to match"
+                    autocomplete="new-password"
+                  />
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-full" id="createBtn" disabled>
+            <span class="btn-label">Create Room</span>
+          </button>
+
+        </form>
+      </div>
+
+      <div class="ghost-join-col">
+
+        <div class="cipher-panel">
+          <p class="ghost-card-title">Open rooms</p>
+
+          <div class="room-list" id="roomList">
+            <% if (typeof rooms !== 'undefined' && rooms.length > 0) { %>
+              <% rooms.forEach(function(room) { %>
+                <div class="room-item">
+                  <div class="room-item-info">
+                    <p class="room-item-name"><%= room.name %></p>
+                    <div class="room-item-meta">
+                      <span><%= room.members %>/<%= room.maxMembers %> members</span>
+                      <% if (room.mode === 'locked') { %>
+                        <span class="room-badge is-locked">Locked</span>
+                      <% } else if (room.mode === 'prelocked') { %>
+                        <span class="room-badge is-prelocked">Pre-locked</span>
+                      <% } else { %>
+                        <span class="room-badge">Public</span>
+                      <% } %>
+                    </div>
+                  </div>
+                  <button
+                    class="btn btn-secondary btn-sm quick-join"
+                    type="button"
+                    data-room-id="<%= room.id %>"
+                    data-room-mode="<%= room.mode %>"
+                    data-room-hint="<%= room.hint || '' %>"
+                    style="flex-shrink:0;"
+                  >Join</button>
+                </div>
+              <% }); %>
+            <% } else { %>
+              <div class="room-empty">
+                <p>No open rooms right now.</p>
+                <p>Create one to get started.</p>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="cipher-panel">
+          <p class="ghost-card-title">Join by room ID</p>
+
+          <form id="joinRoomForm" novalidate>
+
+            <div class="gf">
+              <label class="gl" for="joinRoomId">Room ID</label>
+              <input
+                class="gi"
+                type="text"
+                id="joinRoomId"
+                name="joinRoomId"
+                placeholder="Paste or type a room ID"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+
+            <div id="joinLockedWrap" style="display:none;">
+              <div class="ghost-divider"></div>
+              <div class="gf">
+                <label class="gl" for="joinPassword">Password</label>
+                <input
+                  class="gi"
+                  type="password"
+                  id="joinPassword"
+                  name="joinPassword"
+                  placeholder="Enter room password"
+                />
+              </div>
+            </div>
+
+            <div id="joinPrelockedWrap" style="display:none;">
+              <div class="ghost-divider"></div>
+              <p class="gl">Hint from the room creator</p>
+              <div class="hint-display" id="joinHintDisplay">—</div>
+              <div class="gf">
+                <label class="gl" for="joinGuess">Your guess</label>
+                <input
+                  class="gi"
+                  type="password"
+                  id="joinGuess"
+                  name="joinGuess"
+                  placeholder="Guess the password…"
+                />
+              </div>
+              <p id="joinGuessFeedback" style="font-size:0.78rem;color:#e05c6a;margin-top:-8px;margin-bottom:10px;display:none;">
+                Wrong password. Try again.
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg btn-full"
+              id="joinBtn"
+              disabled
+            >
+              <span class="btn-label">Join Room</span>
+            </button>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+<%- include("./parts/foot.ejs") %>
+<script>
+(function () {
+  "use strict";
+
+  var ADJ = [
+    "Silent","Shadow","Cosmic","Phantom","Cipher","Lunar","Veiled",
+    "Astral","Hollow","Drifting","Muted","Onyx","Nebula","Frozen",
+    "Distant","Quiet","Dark","Cryptic","Faint","Spectral"
+  ];
+  var NOUN = [
+    "Nova","Pulse","Echo","Drift","Signal","Orbit","Shard","Vector",
+    "Comet","Cipher","Whisper","Specter","Relay","Nexus","Beacon",
+    "Flux","Haze","Trace","Mote","Void"
+  ];
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function genNick()  { return pick(ADJ) + pick(NOUN); }
+
+  var nicknameDisplay = document.getElementById("nicknameDisplay");
+  var nicknameInput   = document.getElementById("nicknameInput");
+
+  function applyNickname(name) {
+    nicknameDisplay.textContent = name;
+    nicknameInput.value = name;
+  }
+
+  var seed = nicknameInput.value.trim();
+  applyNickname(seed || genNick());
+
+  nicknameInput.addEventListener("input", function () {
+    nicknameDisplay.textContent = nicknameInput.value.trim() || "Ghost";
+  });
+
+  document.getElementById("regenNickname").addEventListener("click", function () {
+    applyNickname(genNick());
+  });
+
+  document.getElementById("saveNickname").addEventListener("click", function () {
+    var name = nicknameInput.value.trim();
+    if (!name) return;
+    nicknameDisplay.textContent = name;
+    // fetch("/ghost/nickname", { method: "POST", body: JSON.stringify({ nickname: name }) });
+  });
+
+  /* ── Advanced options toggle ──────────────────────────── */
+  var advancedToggle = document.getElementById("advancedToggle");
+  var advancedPanel  = document.getElementById("advancedPanel");
+  var advancedArrow  = document.getElementById("advancedArrow");
+
+  advancedToggle.addEventListener("click", function () {
+    var open = advancedPanel.style.display === "block";
+    advancedPanel.style.display = open ? "none" : "block";
+    advancedArrow.classList.toggle("is-open", !open);
+  });
+
+  /* ── Mode selector ────────────────────────────────────── */
+  var currentMode        = "public";
+  var modeBtns           = document.querySelectorAll(".mode-btn");
+  var modeDesc           = document.getElementById("modeDesc");
+  var createLockedFields = document.getElementById("createLockedFields");
+  var createPreFields    = document.getElementById("createPrelockedFields");
+  var createPassword     = document.getElementById("createPassword");
+  var createHint         = document.getElementById("createHint");
+  var createPrePassword  = document.getElementById("createPrePassword");
+
+  var MODE_DESCS = {
+    public:    "Anyone can discover and join this room freely.",
+    locked:    "Members must enter a password to join.",
+    prelocked: "Members see your hint and must guess the correct password to enter."
+  };
+
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      currentMode = btn.getAttribute("data-mode");
+
+      modeBtns.forEach(function (b) { b.classList.remove("is-active"); });
+      btn.classList.add("is-active");
+
+      modeDesc.textContent = MODE_DESCS[currentMode];
+
+      createLockedFields.style.display = currentMode === "locked"    ? "block" : "none";
+      createPreFields.style.display    = currentMode === "prelocked" ? "block" : "none";
+
+      /* Clear hidden fields */
+      if (currentMode !== "locked")    createPassword.value    = "";
+      if (currentMode !== "prelocked") { createHint.value = ""; createPrePassword.value = ""; }
+
+      validateCreate();
+    });
+  });
+
+  /* ── Create form validation ───────────────────────────── */
+  var roomNameInput  = document.getElementById("roomName");
+  var maxMembersInput = document.getElementById("maxMembers");
+  var createBtn      = document.getElementById("createBtn");
+
+  function validateCreate() {
+    var nameOk    = roomNameInput.value.trim().length >= 2;
+    var membersOk = Number(maxMembersInput.value) >= 2 && Number(maxMembersInput.value) <= 50;
+    var modeOk    = true;
+
+    if (currentMode === "locked") {
+      modeOk = createPassword.value.length >= 4;
+    } else if (currentMode === "prelocked") {
+      modeOk = createHint.value.trim().length >= 2 && createPrePassword.value.length >= 4;
+    }
+
+    createBtn.disabled = !(nameOk && membersOk && modeOk);
+  }
+
+  [roomNameInput, maxMembersInput, createPassword, createHint, createPrePassword]
+    .forEach(function (el) { el.addEventListener("input", validateCreate); });
+
+  document.getElementById("createRoomForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (createBtn.disabled) return;
+    createBtn.disabled = true;
+    createBtn.classList.add("is-loading");
+    createBtn.querySelector(".btn-label").textContent = "Creating room…";
+    // fetch("/ghost/create", { method: "POST", ... })
+  });
+
+  /* ── Join form ────────────────────────────────────────── */
+  var joinRoomIdInput    = document.getElementById("joinRoomId");
+  var joinLockedWrap     = document.getElementById("joinLockedWrap");
+  var joinPrelockedWrap  = document.getElementById("joinPrelockedWrap");
+  var joinHintDisplay    = document.getElementById("joinHintDisplay");
+  var joinPasswordInput  = document.getElementById("joinPassword");
+  var joinGuessInput     = document.getElementById("joinGuess");
+  var joinGuessFeedback  = document.getElementById("joinGuessFeedback");
+  var joinBtn            = document.getElementById("joinBtn");
+  var joinMode           = "public";
+
+  function validateJoin() {
+    var idOk = joinRoomIdInput.value.trim().length >= 4;
+    var credOk = true;
+    if (joinMode === "locked")    credOk = joinPasswordInput.value.length >= 1;
+    if (joinMode === "prelocked") credOk = joinGuessInput.value.length >= 1;
+    joinBtn.disabled = !(idOk && credOk);
+  }
+
+  joinRoomIdInput.addEventListener("input", validateJoin);
+  joinPasswordInput.addEventListener("input", function () {
+    validateJoin();
+  });
+  joinGuessInput.addEventListener("input", function () {
+    joinGuessFeedback.style.display = "none";
+    joinGuessInput.classList.remove("is-error");
+    validateJoin();
+  });
+
+  document.getElementById("joinRoomForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (joinBtn.disabled) return;
+
+    joinBtn.disabled = true;
+    joinBtn.classList.add("is-loading");
+    joinBtn.querySelector(".btn-label").textContent = "Joining…";
+
+    /* Example with pre-locked client-side feedback:
+    fetch("/g/" + joinRoomIdInput.value.trim() + "/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: joinMode === "prelocked"
+        ? joinGuessInput.value
+        : joinPasswordInput.value })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.ok) {
+        window.location.href = "/g/" + joinRoomIdInput.value.trim();
+      } else {
+        joinGuessFeedback.style.display = "block";
+        joinGuessInput.classList.add("is-error");
+        joinBtn.disabled = false;
+        joinBtn.classList.remove("is-loading");
+        joinBtn.querySelector(".btn-label").textContent = "Join Room";
+      }
+    }); */
+  });
+
+  /* ── Quick join from room list ────────────────────────── */
+  document.querySelectorAll(".quick-join").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var id   = btn.getAttribute("data-room-id");
+      var mode = btn.getAttribute("data-room-mode") || "public";
+      var hint = btn.getAttribute("data-room-hint") || "";
+
+      joinRoomIdInput.value = id;
+      joinMode = mode;
+
+      joinLockedWrap.style.display    = mode === "locked"    ? "block" : "none";
+      joinPrelockedWrap.style.display = mode === "prelocked" ? "block" : "none";
+
+      if (mode === "prelocked") {
+        joinHintDisplay.textContent = hint || "No hint provided.";
+      }
+
+      joinPasswordInput.value = "";
+      joinGuessInput.value    = "";
+      joinGuessFeedback.style.display = "none";
+      joinGuessInput.classList.remove("is-error");
+
+      validateJoin();
+      document.getElementById("joinRoomForm")
+        .scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+
+})();
+</script>

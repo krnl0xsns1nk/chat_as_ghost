@@ -1,53 +1,46 @@
-/* ==========================================================================
-   GHOST — Privacy messaging landing page
-   Design tokens
-   ========================================================================== */
-
 :root {
-  /* Color */
   --void: #05060d;
   --void-soft: #0a0e1c;
   --panel: #0d1224;
+
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
+
   --glass: rgba(255, 255, 255, 0.045);
   --glass-strong: rgba(255, 255, 255, 0.08);
+
   --ink: #f4f5fb;
   --mist: #9aa1c0;
   --mist-dim: #6b7290;
-  --violet: #8a7cff;
-  --violet-dim: #5b4fcf;
-  --blue: #5b8cff;
-  --ice: #bcd4ff;
-  --glow-violet: rgba(138, 124, 255, 0.45);
-  --glow-blue: rgba(91, 140, 255, 0.32);
 
-  /* Shape */
+  /* replaced violet + blue with teal family */
+  --violet: #2dd4bf;
+  --violet-dim: #14b8a6;
+
+  --blue: #2dd4bf;
+  --ice: #99f6e4;
+
+  --glow-violet: rgba(45, 212, 191, 0.28);
+  --glow-blue: rgba(20, 184, 166, 0.22);
+
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-pill: 999px;
 
-  /* Layout */
   --container: 1200px;
   --gutter: 24px;
   --header-h: 76px;
 
-  /* Motion */
   --ease: cubic-bezier(0.16, 0.8, 0.24, 1);
   --dur-fast: 180ms;
   --dur-base: 420ms;
   --dur-slow: 800ms;
 
-  /* Type */
   --font-display: -apple-system, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-body: -apple-system, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
   --font-mono: "SF Mono", "Cascadia Code", "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
 }
-
-/* ==========================================================================
-   Reset / base
-   ========================================================================== */
 
 *,
 *::before,
@@ -160,10 +153,6 @@ button {
   display: none;
 }
 
-/* ==========================================================================
-   Ambient background layers
-   ========================================================================== */
-
 #starfield {
   position: fixed;
   inset: 0;
@@ -205,10 +194,6 @@ button {
   pointer-events: none;
   will-change: transform;
 }
-
-/* ==========================================================================
-   Shared components
-   ========================================================================== */
 
 .eyebrow {
   display: inline-flex;
@@ -253,7 +238,6 @@ button {
   color: transparent;
 }
 
-/* Buttons */
 
 .btn {
   position: relative;
@@ -338,7 +322,6 @@ button {
   color: var(--ice);
 }
 
-/* Logo */
 
 .brand {
   display: inline-flex;
@@ -408,10 +391,6 @@ button {
   opacity: 1;
   transform: none;
 }
-
-/* ==========================================================================
-   Navigation
-   ========================================================================== */
 
 .site-nav {
   position: fixed;
@@ -508,10 +487,6 @@ button {
   transform: translateY(-6.5px) rotate(-45deg);
 }
 
-/* ==========================================================================
-   Hero
-   ========================================================================== */
-
 .hero {
   position: relative;
   z-index: 2;
@@ -570,10 +545,6 @@ button {
   background: var(--blue);
 }
 
-/* ==========================================================================
-   Main content stacking
-   ========================================================================== */
-
 main,
 .site-footer {
   position: relative;
@@ -584,9 +555,6 @@ section {
   padding: 88px 0;
 }
 
-/* ==========================================================================
-   Features
-   ========================================================================== */
 
 .features-grid {
   display: grid;
@@ -621,7 +589,6 @@ section {
   font-size: 0.92rem;
 }
 
-/* Icon tiles — abstract CSS-drawn glyphs, no images/SVGs */
 
 .icon-tile {
   position: relative;
@@ -703,9 +670,6 @@ section {
   border-radius: 2px;
 }
 
-/* ==========================================================================
-   Security
-   ========================================================================== */
 
 .layers {
   display: grid;
@@ -802,9 +766,6 @@ section {
   background: rgba(255, 255, 255, 0.03);
 }
 
-/* ==========================================================================
-   About
-   ========================================================================== */
 
 .about-inner {
   max-width: 720px;
@@ -843,10 +804,6 @@ section {
   border-radius: 50%;
   background: var(--blue);
 }
-
-/* ==========================================================================
-   CTA
-   ========================================================================== */
 
 .cta-section {
   padding-bottom: 110px;
@@ -896,9 +853,6 @@ section {
   gap: 14px;
 }
 
-/* ==========================================================================
-   Footer
-   ========================================================================== */
 
 .site-footer {
   border-top: 1px solid var(--line);
@@ -955,9 +909,6 @@ section {
   color: var(--mist-dim);
 }
 
-/* ==========================================================================
-   Keyframe animations
-   ========================================================================== */
 
 @keyframes spin {
   to {
@@ -994,9 +945,6 @@ section {
   }
 }
 
-/* ==========================================================================
-   Responsive — tablet and up
-   ========================================================================== */
 
 @media (min-width: 640px) {
   .features-grid {
@@ -1067,9 +1015,6 @@ section {
   }
 }
 
-/* ==========================================================================
-   Reduced motion
-   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1086,4 +1031,130 @@ section {
     display: none;
   }
 }
+
+
+
+
+/* auth css */
+  .auth-field {
+    margin-bottom: 18px;
+  }
+
+  .auth-label {
+    display: block;
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mist-dim);
+    margin-bottom: 8px;
+  }
+
+  .auth-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color var(--dur-fast) var(--ease),
+                box-shadow var(--dur-fast) var(--ease);
+    box-sizing: border-box;
+  }
+
+  .auth-input::placeholder {
+    color: var(--mist-dim);
+  }
+
+  .auth-input:focus {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(138, 124, 255, 0.15);
+  }
+
+  .auth-input.is-error {
+    border-color: #e05c6a;
+    box-shadow: 0 0 0 3px rgba(224, 92, 106, 0.15);
+  }
+
+  .auth-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 24px 0 26px;
+  }
+
+  .auth-check-row {
+    display: flex;
+    align-items: flex-start;                                                      gap: 12px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--mist);
+    line-height: 1.5;
+    user-select: none;
+  }
+
+  .auth-checkbox-wrap {
+    position: relative;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+  }
+
+  .auth-checkbox-wrap input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;                                                                    cursor: pointer;
+    z-index: 1;                                                                 }
+
+  .auth-checkmark {
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.04);
+    transition: background var(--dur-fast) var(--ease),
+                border-color var(--dur-fast) var(--ease);
+  }
+
+  .auth-checkmark::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 5px;
+    height: 9px;
+    border: 2px solid #fff;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) scale(0);
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  .auth-checkbox-wrap input:checked ~ .auth-checkmark {
+    background: var(--violet);
+    border-color: var(--violet);
+  }                                                                           
+  .auth-checkbox-wrap input:checked ~ .auth-checkmark::after {
+    transform: rotate(45deg) scale(1);
+  }
+
+  .auth-checkbox-wrap input:focus-visible ~ .auth-checkmark {
+    outline: 2px solid var(--ice);
+    outline-offset: 2px;
+  }
+                                                                                #submitBtn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  #submitBtn.is-loading {
+    opacity: 0.75;
+    pointer-events: none;                                                       }
 

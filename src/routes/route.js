@@ -4,7 +4,7 @@ import { messages, users } from "../db/schema.js";
 const route = Router();
 
 route.get("/", (req, res) => {
-	res.render("home");
+	res.render("index");
 })
 route.get("/chat", (req, res) => {
 	res.render("chat")

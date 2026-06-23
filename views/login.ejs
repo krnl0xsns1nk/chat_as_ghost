@@ -1,24 +1,30 @@
 <%- include("./parts/head.ejs") %>
+<%- include("./parts/header.ejs") %>
 
-<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:96px 24px 60px;">
-  <div style="width:100%;max-width:460px;">
-
+<main
+  style="
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 96px 24px 60px;
+  "
+>
+  <div style="width: 100%; max-width: 460px">
     <div class="cipher-panel">
-
-      <p class="eyebrow" style="margin-bottom:20px;">
+      <p class="eyebrow" style="margin-bottom: 20px">
         <span class="eyebrow-dot"></span>
         Sign in to your account
       </p>
 
-      <h1 style="font-size:1.75rem;margin-bottom:8px;">
+      <h1 style="font-size: 1.75rem; margin-bottom: 8px">
         Welcome back to <span class="text-gradient">Ghost.</span>
       </h1>
-      <p style="margin-bottom:32px;font-size:0.95rem;">
+      <p style="margin-bottom: 32px; font-size: 0.95rem">
         Your encrypted messages and contacts are waiting.
       </p>
 
       <form id="loginForm" novalidate>
-
         <div class="auth-field">
           <label class="auth-label" for="email">Email address</label>
           <input
@@ -33,7 +39,7 @@
 
         <div class="auth-field">
           <label class="auth-label" for="password">Password</label>
-          <div style="position:relative;">
+          <div style="position: relative">
             <input
               class="auth-input"
               type="password"
@@ -41,19 +47,38 @@
               name="password"
               placeholder="Your password"
               autocomplete="current-password"
-              style="padding-right:44px;"
+              style="padding-right: 44px"
             />
             <button
               type="button"
               id="togglePassword"
               aria-label="Show password"
-              style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--mist-dim);font-size:0.8rem;font-family:var(--font-mono);letter-spacing:0.04em;padding:0;"
-            >SHOW</button>
+              style="
+                position: absolute;
+                right: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: none;
+                border: none;
+                cursor: pointer;
+                color: var(--mist-dim);
+                font-size: 0.8rem;
+                font-family: var(--font-mono);
+                letter-spacing: 0.04em;
+                padding: 0;
+              "
+            >
+              SHOW
+            </button>
           </div>
         </div>
 
-        <div style="text-align:right;margin-top:-10px;margin-bottom:24px;">
-          <a href="/auth/reset" style="font-size:0.82rem;color:var(--mist-dim);">Forgot password?</a>
+        <div style="text-align: right; margin-top: -10px; margin-bottom: 24px">
+          <a
+            href="/auth/reset"
+            style="font-size: 0.82rem; color: var(--mist-dim)"
+            >Forgot password?</a
+          >
         </div>
 
         <button
@@ -61,98 +86,109 @@
           class="btn btn-primary btn-lg"
           id="submitBtn"
           disabled
-          style="width:100%;"
+          style="width: 100%"
         >
           <span class="btn-label">Sign In</span>
         </button>
-
       </form>
 
-      <p style="margin-top:24px;text-align:center;font-size:0.88rem;color:var(--mist-dim);">
+      <p
+        style="
+          margin-top: 24px;
+          text-align: center;
+          font-size: 0.88rem;
+          color: var(--mist-dim);
+        "
+      >
         Don't have an account?
-        <a href="/auth" style="color:var(--ice);">Create one</a>
+        <a href="/auth" style="color: var(--ice)">Create one</a>
       </p>
-      <p style="margin-top:10px;text-align:center;font-size:0.88rem;color:var(--mist-dim);">
+      <p
+        style="
+          margin-top: 10px;
+          text-align: center;
+          font-size: 0.88rem;
+          color: var(--mist-dim);
+        "
+      >
         Don't want an account?
-        <a href="/ghost" style="color:var(--mist);">Continue as guest</a>
+        <a href="/ghost" style="color: var(--mist)">Continue as guest</a>
       </p>
-
     </div>
   </div>
 </main>
-<%- include("./parts/foot.ejs") %>
+<%- include("./parts/footer.ejs") %>
 <script>
-(function () {
-  "use strict";
+  (function () {
+    'use strict';
 
-  var form      = document.getElementById("loginForm");
-  var email     = document.getElementById("email");
-  var password  = document.getElementById("password");
-  var submitBtn = document.getElementById("submitBtn");
-  var btnLabel  = submitBtn.querySelector(".btn-label");
-  var toggleBtn = document.getElementById("togglePassword");
+    var form = document.getElementById('loginForm');
+    var email = document.getElementById('email');
+    var password = document.getElementById('password');
+    var submitBtn = document.getElementById('submitBtn');
+    var btnLabel = submitBtn.querySelector('.btn-label');
+    var toggleBtn = document.getElementById('togglePassword');
 
-  /* ── Toggle password visibility ──────────────────────── */
-  toggleBtn.addEventListener("click", function () {
-    var isText = password.type === "text";
-    password.type = isText ? "password" : "text";
-    toggleBtn.textContent = isText ? "SHOW" : "HIDE";
-  });
+    /* ── Toggle password visibility ──────────────────────── */
+    toggleBtn.addEventListener('click', function () {
+      var isText = password.type === 'text';
+      password.type = isText ? 'password' : 'text';
+      toggleBtn.textContent = isText ? 'SHOW' : 'HIDE';
+    });
 
-  /* ── Validation ───────────────────────────────────────── */
-  function isEmailValid(val) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
-  }
-
-  function checkReady() {
-    var ready =
-      isEmailValid(email.value) &&
-      password.value.length >= 8;
-
-    submitBtn.disabled = !ready;
-    return ready;
-  }
-
-  [email, password].forEach(function (input) {
-    input.addEventListener("input", checkReady);
-  });
-
-  /* ── Inline error hints on blur ───────────────────────── */
-  email.addEventListener("blur", function () {
-    if (email.value && !isEmailValid(email.value)) {
-      email.classList.add("is-error");
-    } else {
-      email.classList.remove("is-error");
+    /* ── Validation ───────────────────────────────────────── */
+    function isEmailValid(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
     }
-  });
 
-  email.addEventListener("input", function () {
-    if (isEmailValid(email.value)) email.classList.remove("is-error");
-  });
+    function checkReady() {
+      var ready = isEmailValid(email.value) && password.value.length >= 8;
 
-  password.addEventListener("blur", function () {
-    if (password.value && password.value.length < 8) {
-      password.classList.add("is-error");
-    } else {
-      password.classList.remove("is-error");
+      submitBtn.disabled = !ready;
+      return ready;
     }
-  });
 
-  password.addEventListener("input", function () {
-    if (password.value.length >= 8) password.classList.remove("is-error");
-  });
+    [email, password].forEach(function (input) {
+      input.addEventListener('input', checkReady);
+    });
 
-  /* ── Submit ───────────────────────────────────────────── */
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (!checkReady()) return;
+    /* ── Inline error hints on blur ───────────────────────── */
+    email.addEventListener('blur', function () {
+      if (email.value && !isEmailValid(email.value)) {
+        email.classList.add('is-error');
+      } else {
+        email.classList.remove('is-error');
+      }
+    });
 
-    submitBtn.disabled = true;
-    submitBtn.classList.add("is-loading");
-    btnLabel.textContent = "Signing in…";
+    email.addEventListener('input', function () {
+      if (isEmailValid(email.value)) email.classList.remove('is-error');
+    });
 
-    /* Hand off to your real form submission here.
+    password.addEventListener('blur', function () {
+      if (password.value && password.value.length < 8) {
+        password.classList.add('is-error');
+      } else {
+        password.classList.remove('is-error');
+      }
+    });
+
+    password.addEventListener('input', function () {
+      if (password.value.length >= 8) password.classList.remove('is-error');
+    });
+
+    /* ── Submit ───────────────────────────────────────────── */
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!checkReady()) return;
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add('is-loading');
+      btnLabel.textContent = 'Signing in…';
+
+      /* Hand off to your real form submission here.
        Example: fetch("/auth/login", { method:"POST", ... }) */
-  });
-})();
+    });
+  })();
 </script>
+<%- include("./parts/foot.ejs") %>

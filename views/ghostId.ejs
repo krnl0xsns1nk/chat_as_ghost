@@ -1,0 +1,832 @@
+<%- include("./parts/head.ejs") %>
+<%- include("./parts/bg.ejs") %>
+<style>
+  .room-page {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .room-header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 20px;
+    height: 60px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(5, 6, 13, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 10;
+  }
+
+  .room-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .room-name {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .room-mode-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    color: var(--mist-dim);
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .room-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .member-count {
+    font-size: 0.82rem;
+    color: var(--mist-dim);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    transition:
+      color var(--dur-fast) var(--ease),
+      background var(--dur-fast) var(--ease);
+  }
+
+  .member-count:hover {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .member-count .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    margin-right: 6px;
+    box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+  }
+
+  .btn-leave {
+    font-size: 0.8rem;
+    font-family: var(--font-body);
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(224, 92, 106, 0.3);
+    background: rgba(224, 92, 106, 0.08);
+    color: rgba(224, 92, 106, 0.8);
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+    white-space: nowrap;
+  }
+
+  .btn-leave:hover {
+    background: rgba(224, 92, 106, 0.18);
+    border-color: rgba(224, 92, 106, 0.6);
+    color: #e05c6a;
+  }
+
+  .room-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+  .members-sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    background: rgba(13, 18, 36, 0.5);
+    overflow: hidden;
+    transition:
+      width var(--dur-base) var(--ease),
+      opacity var(--dur-base) var(--ease);
+  }
+
+  .members-sidebar.is-hidden {
+    width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sidebar-heading {
+    padding: 14px 16px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mist-dim);
+    border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .members-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 0;
+    list-style: none;
+    margin: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .members-list::-webkit-scrollbar {
+    width: 3px;
+  }
+  .members-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .members-list::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 2px;
+  }
+
+  .member-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 16px;
+    transition: background var(--dur-fast) var(--ease);
+  }
+
+  .member-item:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .member-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--violet), var(--blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .member-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .member-name {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--mist);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+
+  .member-name.is-self {
+    color: var(--ink);
+  }
+
+  .member-self-tag {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--violet);
+    display: block;
+    letter-spacing: 0.04em;
+  }
+
+  .member-status {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    flex-shrink: 0;
+  }
+  .chat-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 0 8px;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .messages-area::-webkit-scrollbar {
+    width: 4px;
+  }
+  .messages-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .messages-area::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 2px;
+  }
+
+  .msg-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mist-dim);
+  }
+
+  .msg-divider::before,
+  .msg-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .msg-system {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--mist-dim);
+    padding: 4px 20px 12px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+
+  .msg-row {
+    display: flex;
+    gap: 11px;
+    padding: 4px 20px;
+    border-radius: 0;
+    transition: background var(--dur-fast) var(--ease);
+  }
+
+  .msg-row:hover {
+    background: rgba(255, 255, 255, 0.018);
+  }
+
+  .msg-row.is-self .msg-avatar {
+    background: linear-gradient(135deg, var(--violet), var(--blue));
+    opacity: 1;
+  }
+
+  .msg-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--mist-dim), var(--panel));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    margin-top: 1px;
+    opacity: 0.7;
+    user-select: none;
+  }
+
+  .msg-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .msg-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-bottom: 3px;
+  }
+
+  .msg-sender {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .msg-row.is-self .msg-sender {
+    color: var(--ice);
+  }
+
+  .msg-time {
+    font-size: 0.7rem;
+    color: var(--mist-dim);
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+
+  .msg-text {
+    font-size: 0.91rem;
+    color: var(--mist);
+    line-height: 1.55;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .msg-row.is-self .msg-text {
+    color: rgba(244, 245, 251, 0.85);
+  }
+
+  .mention {
+    color: var(--ice);
+    background: rgba(138, 124, 255, 0.18);
+    border-radius: 4px;
+    padding: 0 3px;
+    font-weight: 500;
+  }
+
+  .mention.is-self-mention {
+    color: #fff;
+    background: rgba(138, 124, 255, 0.4);
+    box-shadow: 0 0 0 1px rgba(138, 124, 255, 0.3);
+  }
+
+  .msg-row.is-grouped {
+    padding-top: 1px;
+    padding-bottom: 1px;
+  }
+
+  .msg-row.is-grouped .msg-avatar {
+    visibility: hidden;
+  }
+
+  .msg-row.is-grouped .msg-meta {
+    display: none;
+  }
+
+  .chat-input-wrap {
+    flex-shrink: 0;
+    padding: 12px 20px 18px;
+    border-top: 1px solid var(--line);
+    background: rgba(5, 6, 13, 0.5);
+  }
+
+  .chat-input-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    transition:
+      border-color var(--dur-fast) var(--ease),
+      box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .chat-input-row:focus-within {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(138, 124, 255, 0.12);
+  }
+
+  .chat-textarea {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    resize: none;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.93rem;
+    line-height: 1.5;
+    max-height: 120px;
+    min-height: 22px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .chat-textarea::placeholder {
+    color: var(--mist-dim);
+  }
+
+  .chat-textarea::-webkit-scrollbar {
+    width: 3px;
+  }
+  .chat-textarea::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 2px;
+  }
+
+  .btn-send {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--violet), var(--blue));
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.35;
+    transition:
+      opacity var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease),
+      box-shadow var(--dur-fast) var(--ease);
+  }
+
+  .btn-send:not(:disabled) {
+    opacity: 1;
+  }
+
+  .btn-send:not(:disabled):hover {
+    transform: scale(1.08);
+    box-shadow: 0 4px 14px -4px var(--glow-violet);
+  }
+
+  .btn-send:not(:disabled):active {
+    transform: scale(0.96);
+  }
+
+  .btn-send:disabled {
+    cursor: not-allowed;
+  }
+
+  .send-icon {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .chat-hint {
+    margin-top: 7px;
+    font-size: 0.72rem;
+    color: var(--mist-dim);
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 639px) {
+    .members-sidebar {
+      display: none;
+    }
+    .members-sidebar.mobile-visible {
+      display: flex;
+      width: 180px;
+    }
+    .room-header {
+      padding: 0 14px;
+    }
+    .msg-row {
+      padding: 4px 14px;
+    }
+    .msg-divider {
+      padding: 8px 14px 14px;
+    }
+    .msg-system {
+      padding: 4px 14px 12px;
+    }
+    .chat-input-wrap {
+      padding: 10px 14px 16px;
+    }
+  }
+</style>
+
+<main class="room-page">
+  <header class="room-header">
+    <div class="room-header-left">
+      <p class="room-name" id="roomNameDisplay">
+        <%= typeof room !== 'undefined' ? room.name : 'Room' %>
+      </p>
+      <span class="room-mode-badge">
+        <%= typeof room !== 'undefined' && room.mode ? room.mode : 'public' %>
+      </span>
+    </div>
+    <div class="room-header-right">
+      <button
+        class="member-count"
+        id="toggleSidebar"
+        type="button"
+        aria-label="Toggle member list"
+      >
+        <span class="dot"></span>
+        <span id="memberCountLabel">0 online</span>
+      </button>
+      <button class="btn-leave" id="leaveBtn" type="button">Leave</button>
+    </div>
+  </header>
+
+  <div class="room-body">
+    <aside class="members-sidebar" id="membersSidebar" aria-label="Members">
+      <p class="sidebar-heading">Members</p>
+      <ul class="members-list" id="membersList" role="list"></ul>
+    </aside>
+
+    <div class="chat-col">
+      <div
+        class="messages-area"
+        id="messagesArea"
+        role="log"
+        aria-live="polite"
+        aria-label="Chat messages"
+      >
+        <p class="msg-divider">Room opened</p>
+        <p class="msg-system">
+          You joined as
+          <strong id="selfNameDisplay" style="color: var(--ice)">—</strong>.
+          Messages vanish when the room closes.
+        </p>
+      </div>
+
+      <div class="chat-input-wrap">
+        <div class="chat-input-row">
+          <textarea
+            class="chat-textarea"
+            id="msgInput"
+            rows="1"
+            placeholder="Message the room…"
+            maxlength="2000"
+            autocomplete="off"
+            spellcheck="true"
+            aria-label="Message input"
+          ></textarea>
+          <button
+            class="btn-send"
+            id="sendBtn"
+            type="button"
+            disabled
+            aria-label="Send message"
+          >
+            <svg class="send-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <p class="chat-hint">
+          Enter to send &nbsp;·&nbsp; Shift+Enter for new line
+        </p>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  (function () {
+    'use strict';
+
+    var SELF_NICK =
+      "<%= typeof selfNickname !== 'undefined' ? selfNickname : 'You' %>";
+    var ROOM_ID = "<%= typeof room !== 'undefined' ? room.id : '' %>";
+
+    var messagesArea = document.getElementById('messagesArea');
+    var msgInput = document.getElementById('msgInput');
+    var sendBtn = document.getElementById('sendBtn');
+    var membersList = document.getElementById('membersList');
+    var memberCountLabel = document.getElementById('memberCountLabel');
+    var selfNameDisplay = document.getElementById('selfNameDisplay');
+    var toggleSidebar = document.getElementById('toggleSidebar');
+    var sidebar = document.getElementById('membersSidebar');
+    var leaveBtn = document.getElementById('leaveBtn');
+
+    selfNameDisplay.textContent = SELF_NICK;
+
+    var members = [
+      { id: 'self', nick: SELF_NICK, self: true },
+      { id: 'u2', nick: 'SilentNova' },
+      { id: 'u3', nick: 'CipherDrift' },
+      { id: 'u4', nick: 'VoidPulse' },
+    ];
+
+    function renderMembers() {
+      membersList.innerHTML = '';
+      members.forEach(function (m) {
+        var li = document.createElement('li');
+        li.className = 'member-item';
+        li.setAttribute('data-id', m.id);
+        li.innerHTML =
+          '<div class="member-avatar">' +
+          initial(m.nick) +
+          '</div>' +
+          '<div class="member-info">' +
+          '<span class="member-name' +
+          (m.self ? ' is-self' : '') +
+          '">' +
+          esc(m.nick) +
+          '</span>' +
+          (m.self ? '<span class="member-self-tag">you</span>' : '') +
+          '</div>' +
+          '<span class="member-status" title="Online"></span>';
+        membersList.appendChild(li);
+      });
+      memberCountLabel.textContent = members.length + ' online';
+    }
+
+    renderMembers();
+
+    var sidebarOpen = window.innerWidth >= 640;
+    function applySidebar() {
+      sidebar.classList.toggle('is-hidden', !sidebarOpen);
+      sidebar.classList.toggle(
+        'mobile-visible',
+        sidebarOpen && window.innerWidth < 640,
+      );
+    }
+    applySidebar();
+
+    toggleSidebar.addEventListener('click', function () {
+      sidebarOpen = !sidebarOpen;
+      applySidebar();
+    });
+
+    leaveBtn.addEventListener('click', function () {
+      if (
+        confirm(
+          'Leave this room? Your messages will remain until the room closes.',
+        )
+      ) {
+        window.location.href = '/ghost';
+      }
+    });
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function initial(nick) {
+      return esc(nick.charAt(0).toUpperCase());
+    }
+
+    function timestamp() {
+      var d = new Date();
+      var h = String(d.getHours()).padStart(2, '0');
+      var m = String(d.getMinutes()).padStart(2, '0');
+      return h + ':' + m;
+    }
+
+    function parseMentions(text) {
+      return esc(text).replace(/@([A-Za-z0-9_\-]+)/g, function (match, name) {
+        var isSelf = name.toLowerCase() === SELF_NICK.toLowerCase();
+        return (
+          '<span class="mention' +
+          (isSelf ? ' is-self-mention' : '') +
+          '">' +
+          match +
+          '</span>'
+        );
+      });
+    }
+
+    var lastSenderId = null;
+    var lastSenderTime = 0;
+    var GROUP_GAP_MS = 120000; // 2 min
+
+    function shouldGroup(senderId) {
+      var now = Date.now();
+      var group =
+        senderId === lastSenderId && now - lastSenderTime < GROUP_GAP_MS;
+      lastSenderId = senderId;
+      lastSenderTime = now;
+      return group;
+    }
+
+    function appendMessage(senderId, senderNick, text, isSystem) {
+      if (isSystem) {
+        var sys = document.createElement('p');
+        sys.className = 'msg-system';
+        sys.textContent = text;
+        messagesArea.appendChild(sys);
+        scrollBottom();
+        return;
+      }
+
+      var isSelf = senderId === 'self';
+      var grouped = shouldGroup(senderId);
+
+      var row = document.createElement('div');
+      row.className =
+        'msg-row' + (isSelf ? ' is-self' : '') + (grouped ? ' is-grouped' : '');
+
+      row.innerHTML =
+        '<div class="msg-avatar" aria-hidden="true">' +
+        initial(senderNick) +
+        '</div>' +
+        '<div class="msg-body">' +
+        '<div class="msg-meta">' +
+        '<span class="msg-sender">' +
+        esc(senderNick) +
+        (isSelf ? ' (you)' : '') +
+        '</span>' +
+        '<span class="msg-time">' +
+        timestamp() +
+        '</span>' +
+        '</div>' +
+        '<p class="msg-text">' +
+        parseMentions(text) +
+        '</p>' +
+        '</div>';
+
+      messagesArea.appendChild(row);
+      scrollBottom();
+    }
+
+    function scrollBottom() {
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    var mockLines = [
+      {
+        id: 'u2',
+        nick: 'SilentNova',
+        text: 'Hey everyone, glad this room is up.',
+      },
+      { id: 'u3', nick: 'CipherDrift', text: 'Same. Feels fast.' },
+      {
+        id: 'u2',
+        nick: 'SilentNova',
+        text: '@CipherDrift totally. No friction at all.',
+      },
+      { id: 'u4', nick: 'VoidPulse', text: 'Can we share files here too?' },
+      {
+        id: 'u3',
+        nick: 'CipherDrift',
+        text: 'I think file transfer is coming in the next build.',
+      },
+    ];
+
+    var mockIdx = 0;
+    function drip() {
+      if (mockIdx >= mockLines.length) return;
+      var m = mockLines[mockIdx++];
+      appendMessage(m.id, m.nick, m.text);
+      if (mockIdx < mockLines.length) {
+        setTimeout(drip, 900 + Math.random() * 800);
+      }
+    }
+    setTimeout(drip, 600);
+
+    msgInput.addEventListener('input', function () {
+      sendBtn.disabled = msgInput.value.trim().length === 0;
+
+      msgInput.style.height = 'auto';
+      msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+    });
+
+    msgInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+
+    sendBtn.addEventListener('click', send);
+
+    function send() {
+      var text = msgInput.value.trim();
+      if (!text) return;
+
+      appendMessage('self', SELF_NICK, text);
+
+      msgInput.value = '';
+      msgInput.style.height = 'auto';
+      sendBtn.disabled = true;
+      msgInput.focus();
+    }
+
+    scrollBottom();
+  })();
+</script>
+<%- include("./parts/foot.ejs") %>

@@ -1,0 +1,1234 @@
+<%- include("./parts/head.ejs") %>
+<%- include("./parts/header.ejs") %>
+<style>
+  .dash-page {
+    min-height: 100vh;
+    padding: 88px 24px 64px;
+    box-sizing: border-box;
+  }
+
+  .dash-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+
+  .dash-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dash-greeting {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0 0 6px;
+    line-height: 1.15;
+  }
+
+  .dash-sub {
+    font-size: 0.88rem;
+    color: var(--mist-dim);
+    margin: 0;
+  }
+
+  .dash-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--mist-dim);
+    flex-shrink: 0;
+  }
+
+  .dash-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+    flex-shrink: 0;
+  }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 700px) {
+    .dash-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1060px) {
+    .dash-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .dash-card--wide {
+      grid-column: span 2;
+    }
+    .dash-card--full {
+      grid-column: span 3;
+    }
+  }
+
+  .dash-card {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    transition: border-color var(--dur-base) var(--ease);
+  }
+
+  .dash-card:hover {
+    border-color: var(--line-strong);
+  }
+
+  .dash-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .dash-card-title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .df {
+    margin-bottom: 12px;
+  }
+  .df:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .dl {
+    display: block;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mist-dim);
+    margin-bottom: 6px;
+  }
+
+  .di {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    padding: 10px 12px;
+    outline: none;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    transition:
+      border-color var(--dur-fast) var(--ease),
+      box-shadow var(--dur-fast) var(--ease);
+    margin-bottom: 10px;
+  }
+
+  .di::placeholder {
+    color: var(--mist-dim);
+  }
+
+  .di:focus {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(138, 124, 255, 0.13);
+  }
+
+  input[type='number'].di {
+    -moz-appearance: textfield;
+  }
+  input[type='number'].di::-webkit-outer-spin-button,
+  input[type='number'].di::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+
+  .dash-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 18px 0;
+  }
+
+  .mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+
+  .mode-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 9px 4px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--mist);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.2;
+    transition:
+      border-color var(--dur-fast) var(--ease),
+      background var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .mode-btn .mode-icon {
+    font-size: 0.95rem;
+  }
+
+  .mode-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .mode-btn.is-active {
+    border-color: var(--violet);
+    background: rgba(138, 124, 255, 0.14);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--violet);
+  }
+
+  .mode-desc-text {
+    font-size: 0.78rem;
+    color: var(--mist-dim);
+    margin: 0 0 12px;
+    min-height: 1em;
+    line-height: 1.4;
+  }
+
+  .mode-fields {
+    display: none;
+  }
+  .mode-fields.is-visible {
+    display: block;
+  }
+
+  .discovery-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+  }
+
+  .dtab {
+    flex: 1;
+    padding: 7px;
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--mist-dim);
+    border-radius: 7px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: var(--font-body);
+    transition:
+      background var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .dtab.is-active {
+    background: rgba(138, 124, 255, 0.2);
+    color: var(--ink);
+  }
+
+  .dtab-panel {
+    display: none;
+  }
+  .dtab-panel.is-active {
+    display: block;
+  }
+
+  .discovery-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 280px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .discovery-list::-webkit-scrollbar {
+    width: 3px;
+  }
+  .discovery-list::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 2px;
+  }
+
+  .disc-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: default;
+    transition:
+      border-color var(--dur-fast) var(--ease),
+      background var(--dur-fast) var(--ease);
+  }
+
+  .disc-item:hover {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.045);
+  }
+
+  .disc-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--violet-dim), var(--blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    opacity: 0.8;
+    user-select: none;
+  }
+
+  .disc-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .disc-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+
+  .disc-meta {
+    font-size: 0.72rem;
+    color: var(--mist-dim);
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+
+  .disc-badge {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    color: var(--mist-dim);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .disc-badge.is-locked {
+    border-color: rgba(255, 200, 80, 0.3);
+    color: rgba(255, 200, 80, 0.8);
+  }
+  .disc-badge.is-prelocked {
+    border-color: rgba(138, 124, 255, 0.4);
+    color: var(--violet);
+  }
+
+  .disc-join {
+    font-size: 0.78rem;
+    font-family: var(--font-body);
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--mist);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition:
+      border-color var(--dur-fast) var(--ease),
+      background var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .disc-join:hover {
+    border-color: var(--violet);
+    background: rgba(138, 124, 255, 0.12);
+    color: var(--ink);
+  }
+
+  .disc-empty {
+    text-align: center;
+    padding: 28px 0;
+    font-size: 0.85rem;
+    color: var(--mist-dim);
+  }
+
+  .recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .recent-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease),
+      background var(--dur-fast) var(--ease);
+    text-decoration: none;
+  }
+
+  .recent-item:hover {
+    border-color: var(--line-strong);
+    background: rgba(255, 255, 255, 0.048);
+  }
+
+  .recent-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: rgba(138, 124, 255, 0.1);
+    border: 1px solid rgba(138, 124, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .recent-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .recent-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+    line-height: 1.2;
+  }
+
+  .recent-meta {
+    font-size: 0.72rem;
+    color: var(--mist-dim);
+    font-family: var(--font-mono);
+    letter-spacing: 0.03em;
+  }
+
+  .recent-arrow {
+    font-size: 0.7rem;
+    color: var(--mist-dim);
+    flex-shrink: 0;
+    transition:
+      color var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
+  }
+
+  .recent-item:hover .recent-arrow {
+    color: var(--ice);
+    transform: translateX(3px);
+  }
+
+  .recent-empty {
+    text-align: center;
+    padding: 32px 0;
+    font-size: 0.85rem;
+    color: var(--mist-dim);
+  }
+
+  .recent-empty p + p {
+    margin-top: 4px;
+    font-size: 0.78rem;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .stat-cell {
+    background: var(--panel);
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mist-dim);
+  }
+
+  .quick-pass-wrap {
+    display: none;
+    margin-top: 8px;
+  }
+
+  .quick-pass-wrap.is-visible {
+    display: block;
+  }
+
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .btn.is-loading {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  @media (max-width: 699px) {
+    .dash-page {
+      padding: 80px 14px 48px;
+    }
+    .dash-card {
+      padding: 18px 16px;
+    }
+    .dash-header {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+    }
+  }
+</style>
+
+<main class="dash-page">
+  <div class="dash-inner">
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-greeting">
+          Welcome back,
+          <span class="text-gradient"
+            ><%= typeof user !== 'undefined' ? user.username : 'Ghost' %></span
+          >
+        </h1>
+        <p class="dash-sub">
+          Your encrypted workspace. Nothing stored, nothing shared.
+        </p>
+      </div>
+      <div class="dash-status">
+        <span class="dash-status-dot"></span>
+        All systems operational
+      </div>
+    </div>
+
+    <div class="stats-row" style="margin-bottom: 24px">
+      <div class="stat-cell">
+        <p class="stat-value" id="statChats">0</p>
+        <p class="stat-label">Chats opened</p>
+      </div>
+      <div class="stat-cell">
+        <p class="stat-value" id="statRooms">0</p>
+        <p class="stat-label">Rooms joined</p>
+      </div>
+      <div class="stat-cell">
+        <p class="stat-value">E2E</p>
+        <p class="stat-label">Encryption</p>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <h2 class="dash-card-title">Quick connect</h2>
+        </div>
+
+        <p class="eyebrow" style="margin-bottom: 10px">Private chat</p>
+        <form id="privateChatForm" novalidate>
+          <div class="df">
+            <label class="dl" for="tempUserId">Temporary user ID</label>
+            <input
+              class="di"
+              type="text"
+              id="tempUserId"
+              placeholder="e.g. SilentNova#4829"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm"
+            id="startChatBtn"
+            disabled
+            style="width: 100%"
+          >
+            <span class="btn-label">Start private chat</span>
+          </button>
+        </form>
+
+        <div class="dash-divider"></div>
+
+        <p class="eyebrow" style="margin-bottom: 10px">Join a room</p>
+        <form id="joinRoomForm" novalidate>
+          <div class="df">
+            <label class="dl" for="quickRoomId">Room ID</label>
+            <input
+              class="di"
+              type="text"
+              id="quickRoomId"
+              placeholder="Paste room ID"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="quick-pass-wrap" id="quickPassWrap">
+            <div class="df">
+              <label class="dl" for="quickRoomPass">Password</label>
+              <input
+                class="di"
+                type="password"
+                id="quickRoomPass"
+                placeholder="Enter room password"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="btn btn-secondary btn-sm"
+            id="joinRoomBtn"
+            disabled
+            style="width: 100%; margin-top: 2px"
+          >
+            <span class="btn-label">Join room</span>
+          </button>
+        </form>
+      </div>
+      <!--  create room
+-->
+      <div class="dash-card dash-card--full">
+        <div class="dash-card-head">
+          <h2 class="dash-card-title">Recent activity</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+          <div>
+            <p class="eyebrow" style="margin-bottom: 12px">Private chats</p>
+            <div class="recent-list" id="recentChats">
+              <% var recentChats = typeof recentChats !== 'undefined' ?
+              recentChats : []; %> <% if (recentChats.length > 0) { %>
+              <% recentChats.forEach(function(c) { %>
+              <a class="recent-item" href="/chat/dm/<%= c.userId %>">
+                <span class="recent-icon">💬</span>
+                <div class="recent-info">
+                  <p class="recent-name"><%= c.username %></p>
+                  <p class="recent-meta"><%= c.lastSeen %></p>
+                </div>
+                <span class="recent-arrow">→</span>
+              </a>
+              <% }); %>
+              <% } else { %>
+              <!-- Mock for UI preview -->
+              <a class="recent-item" href="#">
+                <div class="recent-info">
+                  <p class="recent-name">SilentNova</p>
+                  <p class="recent-meta">Today · 14:32</p>
+                </div>
+                <span class="recent-arrow">→</span>
+              </a>
+              <a class="recent-item" href="#">
+                <div class="recent-info">
+                  <p class="recent-name">CipherDrift</p>
+                  <p class="recent-meta">Yesterday · 22:11</p>
+                </div>
+                <span class="recent-arrow">→</span>
+              </a>
+              <a class="recent-item" href="#">
+                <div class="recent-info">
+                  <p class="recent-name">VoidPulse</p>
+                  <p class="recent-meta">3 days ago</p>
+                </div>
+                <span class="recent-arrow">→</span>
+              </a>
+              <% } %>
+            </div>
+          </div>
+
+          <div>
+            <p class="eyebrow" style="margin-bottom: 12px">Rooms</p>
+            <div class="recent-list" id="recentRooms">
+              <% var recentRooms = typeof recentRooms !== 'undefined' ?
+              recentRooms : []; %> <% if (recentRooms.length > 0) { %>
+              <% recentRooms.forEach(function(r) { %>
+              <a class="recent-item" href="/g/<%= r.id %>">
+                <div class="recent-info">
+                  <p class="recent-name"><%= r.name %></p>
+                  <p class="recent-meta"><%= r.lastVisited %></p>
+                </div>
+                <span class="recent-arrow">→</span>
+              </a>
+              <% }); %>
+              <% } else { %>
+              <a class="recent-item" href="#">
+                <div class="recent-info">
+                  <p class="recent-name">night-owl-lounge</p>
+                  <p class="recent-meta">Today · 15:04</p>
+                </div>
+                <span class="recent-arrow">→</span>
+              </a>
+              <a class="recent-item" href="#">
+                <div class="recent-info">
+                  <p class="recent-name">signal-zero</p>
+                  <p class="recent-meta">Yesterday · 09:47</p>
+                </div>
+                <span class="recent-arrow">→</span>
+              </a>
+              <a class="recent-item" href="#">
+                <div class="recent-info">
+                  <p class="recent-name">void-channel</p>
+                  <p class="recent-meta">2 days ago</p>
+                </div>
+                <span class="recent-arrow">→</span>
+              </a>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- tsssssssss loolllll -->
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <h2 class="dash-card-title">Discover</h2>
+        </div>
+
+        <div class="discovery-tabs">
+          <button class="dtab is-active" data-tab="disc-rooms">Rooms</button>
+          <button class="dtab" data-tab="disc-users">Users</button>
+        </div>
+
+        <div class="dtab-panel is-active" id="disc-rooms">
+          <div class="discovery-list">
+            <% var publicRooms = typeof rooms !== 'undefined' ?
+            rooms.filter(function(r){ return r.mode !== 'locked'; }) : []; %> <%
+            if (publicRooms.length > 0) { %>
+            <% publicRooms.forEach(function(room) { %>
+            <div class="disc-item">
+              <div class="disc-avatar">
+                <%= room.name.charAt(0).toUpperCase() %>
+              </div>
+              <div class="disc-info">
+                <p class="disc-name"><%= room.name %></p>
+                <p class="disc-meta">
+                  <%= room.members %>/<%= room.maxMembers %> · <%= room.mode %>
+                </p>
+              </div>
+              <% if (room.mode === 'prelocked') { %>
+              <span class="disc-badge is-prelocked">Pre-locked</span>
+              <% } else { %>
+              <span class="disc-badge">Open</span>
+              <% } %>
+              <button
+                class="disc-join"
+                type="button"
+                data-room-id="<%= room.id %>"
+                data-room-mode="<%= room.mode %>"
+              >
+                Join
+              </button>
+            </div>
+            <% }); %>
+            <% } else { %>
+            <!-- Mock rooms for UI preview -->
+            <div class="disc-item">
+              <div class="disc-avatar">N</div>
+              <div class="disc-info">
+                <p class="disc-name">night-owl-lounge</p>
+                <p class="disc-meta">4/20 · public</p>
+              </div>
+              <span class="disc-badge">Open</span>
+              <button
+                class="disc-join"
+                type="button"
+                data-room-id="r001"
+                data-room-mode="public"
+              >
+                Join
+              </button>
+            </div>
+            <div class="disc-item">
+              <div class="disc-avatar">V</div>
+              <div class="disc-info">
+                <p class="disc-name">void-channel</p>
+                <p class="disc-meta">9/15 · pre-locked</p>
+              </div>
+              <span class="disc-badge is-prelocked">Pre-locked</span>
+              <button
+                class="disc-join"
+                type="button"
+                data-room-id="r002"
+                data-room-mode="prelocked"
+                data-room-hint="The thing stars do at night"
+              >
+                Join
+              </button>
+            </div>
+            <div class="disc-item">
+              <div class="disc-avatar">S</div>
+              <div class="disc-info">
+                <p class="disc-name">signal-zero</p>
+                <p class="disc-meta">2/50 · public</p>
+              </div>
+              <span class="disc-badge">Open</span>
+              <button
+                class="disc-join"
+                type="button"
+                data-room-id="r003"
+                data-room-mode="public"
+              >
+                Join
+              </button>
+            </div>
+            <div class="disc-item">
+              <div class="disc-avatar">E</div>
+              <div class="disc-info">
+                <p class="disc-name">echo-chamber</p>
+                <p class="disc-meta">11/30 · public</p>
+              </div>
+              <span class="disc-badge">Open</span>
+              <button
+                class="disc-join"
+                type="button"
+                data-room-id="r004"
+                data-room-mode="public"
+              >
+                Join
+              </button>
+            </div>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="dtab-panel" id="disc-users">
+          <div class="discovery-list">
+            <% var publicUsers = typeof publicUsers !== 'undefined' ?
+            publicUsers : []; %> <% if (publicUsers.length > 0) { %>
+            <% publicUsers.forEach(function(u) { %>
+            <div class="disc-item">
+              <div class="disc-avatar">
+                <%= u.username.charAt(0).toUpperCase() %>
+              </div>
+              <div class="disc-info">
+                <p class="disc-name"><%= u.username %></p>
+                <p class="disc-meta"><%= u.id %></p>
+              </div>
+              <button
+                class="disc-join"
+                type="button"
+                data-user-id="<%= u.id %>"
+              >
+                Chat
+              </button>
+            </div>
+            <% }); %>
+            <% } else { %>
+            <!-- Mock users for UI preview -->
+            <div class="disc-item">
+              <div class="disc-avatar">S</div>
+              <div class="disc-info">
+                <p class="disc-name">SilentNova</p>
+                <p class="disc-meta">SilentNova#4829</p>
+              </div>
+              <button
+                class="disc-join"
+                type="button"
+                data-user-id="SilentNova#4829"
+              >
+                Chat
+              </button>
+            </div>
+            <div class="disc-item">
+              <div class="disc-avatar">C</div>
+              <div class="disc-info">
+                <p class="disc-name">CipherDrift</p>
+                <p class="disc-meta">CipherDrift#1103</p>
+              </div>
+              <button
+                class="disc-join"
+                type="button"
+                data-user-id="CipherDrift#1103"
+              >
+                Chat
+              </button>
+            </div>
+            <div class="disc-item">
+              <div class="disc-avatar">V</div>
+              <div class="disc-info">
+                <p class="disc-name">VoidPulse</p>
+                <p class="disc-meta">VoidPulse#7721</p>
+              </div>
+              <button
+                class="disc-join"
+                type="button"
+                data-user-id="VoidPulse#7721"
+              >
+                Chat
+              </button>
+            </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- jjkjjjjjjjjjjjjjj777777777777-->
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <h2 class="dash-card-title">Create a room</h2>
+        </div>
+
+        <form id="createRoomForm" novalidate>
+          <div class="df">
+            <label class="dl" for="newRoomName">Room name</label>
+            <input
+              class="di"
+              type="text"
+              id="newRoomName"
+              placeholder="e.g. project-nightfall"
+              maxlength="40"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="df">
+            <label class="dl" for="newRoomMax">Max members</label>
+            <input
+              class="di"
+              type="number"
+              id="newRoomMax"
+              placeholder="2 – 50"
+              min="2"
+              max="50"
+              value="10"
+            />
+          </div>
+
+          <div class="df">
+            <p class="dl" style="margin-bottom: 8px">Room mode</p>
+            <div class="mode-selector">
+              <button
+                type="button"
+                class="mode-btn is-active"
+                data-mode="public"
+              >
+                <span class="mode-icon">🌐</span>Public
+              </button>
+              <button type="button" class="mode-btn" data-mode="locked">
+                <span class="mode-icon">🔒</span>Locked
+              </button>
+              <button type="button" class="mode-btn" data-mode="prelocked">
+                <span class="mode-icon">🔑</span>Pre-locked
+              </button>
+            </div>
+            <p class="mode-desc-text" id="createModeDesc">
+              Anyone can discover and join freely.
+            </p>
+
+            <div class="mode-fields" id="createLockedField">
+              <div class="df">
+                <label class="dl" for="newRoomPass">Password</label>
+                <input
+                  class="di"
+                  type="password"
+                  id="newRoomPass"
+                  placeholder="Members must enter this"
+                  autocomplete="new-password"
+                />
+              </div>
+            </div>
+
+            <div class="mode-fields" id="createPreField">
+              <div class="df">
+                <label class="dl" for="newRoomHint">Hint phrase</label>
+                <input
+                  class="di"
+                  type="text"
+                  id="newRoomHint"
+                  placeholder="Clue shown to members…"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="df">
+                <label class="dl" for="newRoomPrePass">Real password</label>
+                <input
+                  class="di"
+                  type="password"
+                  id="newRoomPrePass"
+                  placeholder="Members must guess this"
+                  autocomplete="new-password"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm"
+            id="createRoomBtn"
+            disabled
+            style="width: 100%; margin-top: 4px"
+          >
+            <span class="btn-label">Create room</span>
+          </button>
+        </form>
+      </div>
+      <!-- 77777777777777777777777777777 --->
+    </div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    'use strict';
+
+    /* ── Stats (mock counters) ────────────────────────────── */
+    document.getElementById('statChats').textContent =
+      document.querySelectorAll('#recentChats .recent-item').length || 3;
+    document.getElementById('statRooms').textContent =
+      document.querySelectorAll('#recentRooms .recent-item').length || 3;
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ── Private chat form ────────────────────────────────── */
+    var tempUserIdInput = document.getElementById('tempUserId');
+    var startChatBtn = document.getElementById('startChatBtn');
+
+    tempUserIdInput.addEventListener('input', function () {
+      startChatBtn.disabled = tempUserIdInput.value.trim().length < 3;
+    });
+
+    document
+      .getElementById('privateChatForm')
+      .addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (startChatBtn.disabled) return;
+        startChatBtn.disabled = true;
+        startChatBtn.classList.add('is-loading');
+        startChatBtn.querySelector('.btn-label').textContent = 'Connecting…';
+        // window.location.href = "/chat/dm/" + encodeURIComponent(tempUserIdInput.value.trim());
+      });
+
+    var quickRoomIdInput = document.getElementById('quickRoomId');
+    var quickPassWrap = document.getElementById('quickPassWrap');
+    var quickRoomPass = document.getElementById('quickRoomPass');
+    var joinRoomBtn = document.getElementById('joinRoomBtn');
+    var joinRoomMode = 'public';
+
+    quickRoomIdInput.addEventListener('input', function () {
+      validateJoinForm();
+    });
+
+    quickRoomPass.addEventListener('input', validateJoinForm);
+
+    function validateJoinForm() {
+      var idOk = quickRoomIdInput.value.trim().length >= 4;
+      var passOk = joinRoomMode !== 'locked' || quickRoomPass.value.length >= 1;
+      joinRoomBtn.disabled = !(idOk && passOk);
+    }
+
+    document
+      .getElementById('joinRoomForm')
+      .addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (joinRoomBtn.disabled) return;
+        joinRoomBtn.disabled = true;
+        joinRoomBtn.classList.add('is-loading');
+        joinRoomBtn.querySelector('.btn-label').textContent = 'Joining…';
+        // window.location.href = "/g/" + encodeURIComponent(quickRoomIdInput.value.trim());
+      });
+
+    document.querySelectorAll('.dtab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        document.querySelectorAll('.dtab').forEach(function (t) {
+          t.classList.remove('is-active');
+        });
+        document.querySelectorAll('.dtab-panel').forEach(function (p) {
+          p.classList.remove('is-active');
+        });
+        tab.classList.add('is-active');
+        var panelId = tab.getAttribute('data-tab');
+        var panel = document.getElementById(panelId);
+        if (panel) panel.classList.add('is-active');
+      });
+    });
+
+    document
+      .querySelectorAll('.disc-join[data-room-id]')
+      .forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-room-id');
+          var mode = btn.getAttribute('data-room-mode') || 'public';
+
+          quickRoomIdInput.value = id;
+          joinRoomMode = mode;
+          quickPassWrap.classList.toggle('is-visible', mode === 'locked');
+          quickRoomPass.value = '';
+          validateJoinForm();
+
+          document
+            .getElementById('joinRoomForm')
+            .scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+    document
+      .querySelectorAll('.disc-join[data-user-id]')
+      .forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var uid = btn.getAttribute('data-user-id');
+          tempUserIdInput.value = uid;
+          startChatBtn.disabled = false;
+          tempUserIdInput.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+          });
+        });
+      });
+
+    var createModeDesc = document.getElementById('createModeDesc');
+    var createLockedField = document.getElementById('createLockedField');
+    var createPreField = document.getElementById('createPreField');
+    var newRoomName = document.getElementById('newRoomName');
+    var newRoomMax = document.getElementById('newRoomMax');
+    var newRoomPass = document.getElementById('newRoomPass');
+    var newRoomHint = document.getElementById('newRoomHint');
+    var newRoomPrePass = document.getElementById('newRoomPrePass');
+    var createRoomBtn = document.getElementById('createRoomBtn');
+    var createMode = 'public';
+
+    var MODE_DESCS = {
+      public: 'Anyone can discover and join freely.',
+      locked: 'Members must enter a password to join.',
+      prelocked: 'Members see a hint and must guess the correct password.',
+    };
+
+    document.querySelectorAll('.mode-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        createMode = btn.getAttribute('data-mode');
+
+        document.querySelectorAll('.mode-btn').forEach(function (b) {
+          b.classList.remove('is-active');
+        });
+        btn.classList.add('is-active');
+        createModeDesc.textContent = MODE_DESCS[createMode];
+
+        createLockedField.classList.toggle(
+          'is-visible',
+          createMode === 'locked',
+        );
+        createPreField.classList.toggle(
+          'is-visible',
+          createMode === 'prelocked',
+        );
+
+        if (createMode !== 'locked') newRoomPass.value = '';
+        if (createMode !== 'prelocked') {
+          newRoomHint.value = '';
+          newRoomPrePass.value = '';
+        }
+
+        validateCreateForm();
+      });
+    });
+
+    function validateCreateForm() {
+      var nameOk = newRoomName.value.trim().length >= 2;
+      var maxOk =
+        Number(newRoomMax.value) >= 2 && Number(newRoomMax.value) <= 50;
+      var modeOk = true;
+
+      if (createMode === 'locked') modeOk = newRoomPass.value.length >= 4;
+      if (createMode === 'prelocked')
+        modeOk =
+          newRoomHint.value.trim().length >= 2 &&
+          newRoomPrePass.value.length >= 4;
+
+      createRoomBtn.disabled = !(nameOk && maxOk && modeOk);
+    }
+
+    [newRoomName, newRoomMax, newRoomPass, newRoomHint, newRoomPrePass].forEach(
+      function (el) {
+        el.addEventListener('input', validateCreateForm);
+      },
+    );
+
+    document
+      .getElementById('createRoomForm')
+      .addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (createRoomBtn.disabled) return;
+        createRoomBtn.disabled = true;
+        createRoomBtn.classList.add('is-loading');
+        createRoomBtn.querySelector('.btn-label').textContent = 'Creating…';
+        // fetch("/chat/rooms/create", { method: "POST", ... })
+      });
+  })();
+</script>
+<%- include("./parts/foot.ejs") %>
